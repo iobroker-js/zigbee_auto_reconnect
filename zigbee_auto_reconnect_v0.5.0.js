@@ -117,7 +117,7 @@ const REACHABILITY_CHECK         = 'tcp';                   // 'off' | 'tcp' | '
 const COORDINATOR_HOSTS          = {                        // Host/Port je Instanz; leer = automatisch aus Adapter-Config
     // 'zigbee.0': { host: '192.168.1.50', port: 6638 },
 };
-const REACHABILITY_INTERVAL_SEC  = 60,;                     // Wiederholung des Checks bei nicht erreichbarem Coordinator
+const REACHABILITY_INTERVAL_SEC  = 60;                     // Wiederholung des Checks bei nicht erreichbarem Coordinator
 const REACHABILITY_TIMEOUT_SEC   = 3;                       // Timeout je Check
 const REACHABILITY_MAX_WAIT_SEC  = 0;                       // Max. Wartezeit auf Erreichbarkeit, 0 = unbegrenzt
 
