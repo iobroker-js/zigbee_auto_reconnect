@@ -10,6 +10,7 @@ JavaScript for the ioBroker JavaScript adapter (`javascript.0`) that automatical
 - No restart of manually disabled instances (`common.enabled`)
 - Multiple Zigbee instances, separate counter and timer per instance
 - Selectable restart method: `setObject` or `exec`
+- Optional notification via Telegram or email when all reconnect attempts failed (once per outage)
 - Counter reset and timer cleanup on reconnect and in `onStop()`
 
 ## Requirements
@@ -21,6 +22,8 @@ Admin → Instances → javascript.0 → Main settings:
 |------------------|----------------------------|-----------------------------------------------------------------|
 | `setObject`      | Allow command `setObject`  | Safer, stays inside ioBroker (recommended)                      |
 | `exec`           | Allow command `exec`       | Arbitrary shell commands as the `iobroker` user, more far-reaching |
+
+For notifications the matching adapter (e.g. `telegram.0` or `email.0`) must be installed and configured.
 
 ## Installation
 
@@ -39,13 +42,19 @@ Admin → Instances → javascript.0 → Main settings:
 | `MAX_RETRIES`       | `3`                              | Max. restart attempts per instance                       |
 | `RESTART_DELAY_SEC` | `30`                             | Wait time between attempts                               |
 | `INITIAL_DELAY_SEC` | `10`                             | Grace period after the first disconnect                  |
+| `NOTIFY_METHOD`            | `'none'`                  | `'none'`, `'telegram'` or `'email'`                      |
+| `NOTIFY_TELEGRAM_INSTANCE` | `'telegram.0'`            | Telegram adapter instance                                |
+| `NOTIFY_TELEGRAM_USER`     | `''`                      | Recipient user name, empty = all                         |
+| `NOTIFY_EMAIL_INSTANCE`    | `'email.0'`               | Email adapter instance                                   |
+| `NOTIFY_EMAIL_TO`          | `''`                      | Recipient, empty = adapter default                       |
+| `NOTIFY_EMAIL_SUBJECT`     | `'ioBroker: Zigbee-Reconnect fehlgeschlagen'` | Email subject                        |
 
 ## How it works
 
 1. `info.connection` changes to `false` → grace period starts (`INITIAL_DELAY_SEC`).
 2. After the timer: if still disconnected and the instance is enabled, the counter is increased and the instance is restarted.
 3. A follow-up check is scheduled (`RESTART_DELAY_SEC`) until the connection is back or `MAX_RETRIES` is reached.
-4. At the limit an error is logged and no further restarts are made.
+4. At the limit an error is logged, a notification is sent (if configured, once per outage) and no further restarts are made.
 5. `info.connection` changes to `true` → timers cleared, counter reset.
 
 The script relies on the adapter setting `info.connection` to `false`. A hanging coordinator with an open port is not detected.
