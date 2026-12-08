@@ -65,6 +65,8 @@ This script only steps in when `info.connection` stays `false`. Set `INITIAL_DEL
 | `NOTIFY_EMAIL_INSTANCE`    | `'email.0'`               | Email adapter instance                                   |
 | `NOTIFY_EMAIL_TO`          | `''`                      | Recipient, empty = adapter default                       |
 | `NOTIFY_EMAIL_SUBJECT`     | `'ioBroker: Zigbee-Reconnect fehlgeschlagen'` | Email subject                        |
+| `NOTIFY_ON_REACHABLE`      | `true`                    | Notify when the coordinator is reachable again (needs reachability check) |
+| `NOTIFY_ON_RESTART`        | `true`                    | Notify when an adapter restart was performed (per attempt) |
 
 ## How it works
 
@@ -78,15 +80,6 @@ The script relies on the adapter setting `info.connection` to `false`. A hanging
 
 ## License
 (CC) BY-NC-SA – Speefak
-
-If you like my work, you can support me with a donation:
-
-- BTC: `<BTC-ADDRESS>`
-- ETH: `<ETH-ADDRESS>`
-- SOL: `<SOL-ADDRESS>`
-- XRP: `<XRP-ADDRESS>`
-- ADA: `<ADA-ADDRESS>`
-- USDT: `<USDT-ADDRESS>`
 
 ---
 
