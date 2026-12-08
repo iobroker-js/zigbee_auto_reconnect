@@ -10,6 +10,7 @@ JavaScript for the ioBroker JavaScript adapter (`javascript.0`) that automatical
 - No restart of manually disabled instances (`common.enabled`)
 - Multiple Zigbee instances, separate counter and timer per instance
 - Selectable restart method: `setObject` or `exec`
+- Optional reachability check of the coordinator (TCP or ping): no attempts are used up while the network is down, restart happens right after it is back
 - Optional notification via Telegram or email when all reconnect attempts failed (once per outage)
 - Counter reset and timer cleanup on reconnect and in `onStop()`
 
@@ -23,7 +24,18 @@ Admin → Instances → javascript.0 → Main settings:
 | `setObject`      | Allow command `setObject`  | Safer, stays inside ioBroker (recommended)                      |
 | `exec`           | Allow command `exec`       | Arbitrary shell commands as the `iobroker` user, more far-reaching |
 
+| `REACHABILITY_CHECK` | Required option                                            |
+|----------------------|------------------------------------------------------------|
+| `tcp`                | Add built-in module `net` to the allowed built-in modules (no `exec` needed, preferred) |
+| `ping`               | Allow command `exec`                                       |
+
 For notifications the matching adapter (e.g. `telegram.0` or `email.0`) must be installed and configured.
+
+## Built-in reconnect of the Zigbee adapter
+
+For network coordinators the Zigbee adapter already tries to reconnect on its own after a connection loss (fixed delay, not disableable). It only restarts the Zigbee subsystem, not the instance, and is triggered only when Zigbee-Herdsman reports the connection loss (not on loss of single devices). The TCP-level reconnect has to succeed first, then the subsystem is restarted.
+
+This script only steps in when `info.connection` stays `false`. Set `INITIAL_DELAY_SEC` high enough (e.g. 60-120 s) so the adapter can recover from short network glitches on its own before the instance is restarted.
 
 ## Installation
 
@@ -42,6 +54,11 @@ For notifications the matching adapter (e.g. `telegram.0` or `email.0`) must be 
 | `MAX_RETRIES`       | `3`                              | Max. restart attempts per instance                       |
 | `RESTART_DELAY_SEC` | `30`                             | Wait time between attempts                               |
 | `INITIAL_DELAY_SEC` | `10`                             | Grace period after the first disconnect                  |
+| `REACHABILITY_CHECK`        | `'off'`                  | `'off'`, `'tcp'` or `'ping'`                             |
+| `COORDINATOR_HOSTS`         | `{}`                     | Host/port per instance, e.g. `{'zigbee.0': {host: '192.168.1.50', port: 6638}}`; empty = read from adapter config (`tcp://host:port`) |
+| `REACHABILITY_INTERVAL_SEC` | `15`                     | Repeat interval while the coordinator is unreachable     |
+| `REACHABILITY_TIMEOUT_SEC`  | `3`                      | Timeout per check                                        |
+| `REACHABILITY_MAX_WAIT_SEC` | `3600`                   | Max. wait for reachability, `0` = unlimited              |
 | `NOTIFY_METHOD`            | `'none'`                  | `'none'`, `'telegram'` or `'email'`                      |
 | `NOTIFY_TELEGRAM_INSTANCE` | `'telegram.0'`            | Telegram adapter instance                                |
 | `NOTIFY_TELEGRAM_USER`     | `''`                      | Recipient user name, empty = all                         |
@@ -52,7 +69,7 @@ For notifications the matching adapter (e.g. `telegram.0` or `email.0`) must be 
 ## How it works
 
 1. `info.connection` changes to `false` → grace period starts (`INITIAL_DELAY_SEC`).
-2. After the timer: if still disconnected and the instance is enabled, the counter is increased and the instance is restarted.
+2. After the timer: if still disconnected and the instance is enabled, the coordinator reachability is checked (if configured). While it is unreachable, no attempt is used up and the check is repeated. Once reachable, the counter is increased and the instance is restarted.
 3. A follow-up check is scheduled (`RESTART_DELAY_SEC`) until the connection is back or `MAX_RETRIES` is reached.
 4. At the limit an error is logged, a notification is sent (if configured, once per outage) and no further restarts are made.
 5. `info.connection` changes to `true` → timers cleared, counter reset.
@@ -61,6 +78,15 @@ The script relies on the adapter setting `info.connection` to `false`. A hanging
 
 ## License
 (CC) BY-NC-SA – Speefak
+
+If you like my work, you can support me with a donation:
+
+- BTC: `<BTC-ADDRESS>`
+- ETH: `<ETH-ADDRESS>`
+- SOL: `<SOL-ADDRESS>`
+- XRP: `<XRP-ADDRESS>`
+- ADA: `<ADA-ADDRESS>`
+- USDT: `<USDT-ADDRESS>`
 
 ---
 
