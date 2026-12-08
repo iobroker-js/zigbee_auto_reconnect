@@ -108,9 +108,9 @@
 const ZIGBEE_INSTANCES  = ['zigbee.0'];                     // Instanzen, z. B. ['zigbee.0', 'zigbee.1']
 const RESTART_METHOD    = 'setObject';                      // 'setObject' | 'exec'
 const EXEC_COMMAND      = 'iobroker restart {instance}';    // nur bei 'exec'; {instance} wird ersetzt
-const MAX_RETRIES       = 3;                                // Max. Neustart-Versuche je Instanz
-const RESTART_DELAY_SEC = 30;                               // Wartezeit zwischen den Versuchen
-const INITIAL_DELAY_SEC = 10;                               // Karenzzeit nach erstem Abbruch
+const MAX_RETRIES       = 5;                                // Max. Neustart-Versuche je Instanz
+const RESTART_DELAY_SEC = 60;                               // Wartezeit zwischen den Versuchen
+const INITIAL_DELAY_SEC = 60;                               // Karenzzeit nach erstem Abbruch
 
 // Erreichbarkeits-Check des Coordinators
 const REACHABILITY_CHECK         = 'tcp';                   // 'off' | 'tcp' | 'ping'
@@ -131,6 +131,7 @@ const NOTIFY_EMAIL_SUBJECT     = 'ioBroker: Zigbee-Reconnect fehlgeschlagen';
 const NOTIFY_ON_REACHABLE      = true;                      // Nachricht, wenn Coordinator wieder erreichbar ist
 const NOTIFY_ON_RESTART        = true;                      // Nachricht, wenn Adapter-Neustart durchgeführt wurde
 // =========================================================
+
 
 // Laufzeitdaten je Instanz
 const instState = {};
